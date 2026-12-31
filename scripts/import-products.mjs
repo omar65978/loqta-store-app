@@ -220,7 +220,7 @@ const values = rows
     (r) =>
       `  (${r.code}, ${q(r.slug)}, ${q(r.name)}, ${q(r.description)}, ${r.price}, ${q(r.condition)}, ${q(
         r.category,
-      }, ${q(r.image_url)}, ${q(r.ships_by)}, ${r.stock}, true)`,
+      )}, ${q(r.image_url)}, ${q(r.ships_by)}, ${r.stock}, true)`,
   )
   .join(",\n");
 
