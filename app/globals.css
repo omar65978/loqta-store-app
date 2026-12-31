@@ -215,3 +215,60 @@ table.data tr:hover td{background:#fafbf6}
 /* أرقام التليفون وأرقام الأوردر: اتجاه LTR معزول عشان متتقلبش جوه نص عربي */
 .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .mono{direction:ltr;unicode-bidi:isolate;text-align:start}
+
+/* ---------- شريط الفلترة المختصر + الدرج ---------- */
+.filterbar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.filterbar-inner{display:flex;align-items:center;gap:12px;padding-block:10px}
+.filterbtn{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  font:inherit;font-size:14px;font-weight:700;color:var(--ink);
+  background:var(--surface);border:1px solid var(--rule-strong);border-radius:var(--r);
+  padding:9px 16px;
+}
+.filterbtn:hover{background:#f2f3ec}
+.filterbtn svg{color:var(--board)}
+.filterbadge{
+  display:inline-grid;place-items:center;min-width:20px;height:20px;padding-inline:5px;
+  background:var(--tag);color:var(--tag-ink);border-radius:999px;font-size:11.5px;font-weight:700;
+}
+.filterclear{background:none;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--seal);text-decoration:underline}
+.filterfab{display:none}
+.factsline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px;font-size:13px;color:var(--ink-soft)}
+.factsline b{font-family:Kufam,sans-serif;color:var(--board)}
+.storenote{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+
+.sheet-overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(9,42,33,.45);
+  display:flex;justify-content:flex-end;animation:fadesheet .15s ease;
+}
+.sheet{
+  background:var(--surface);width:min(420px,100%);height:100%;
+  display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(9,42,33,.25);
+  animation:slidein .18s ease;
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--rule)}
+.sheet-head h2{font-size:17px}
+.sheet-close{background:none;border:1px solid var(--rule-strong);border-radius:var(--r);width:32px;height:32px;cursor:pointer;font-size:14px;color:var(--ink)}
+.sheet-body{padding:16px 18px;overflow-y:auto;flex:1}
+.sheet-body .field{margin-bottom:16px}
+.sheet-body .chips{margin-top:0}
+.sheet-foot{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--rule);background:#fafbf6}
+.sheet-foot .btn{flex:1}
+@keyframes fadesheet{from{opacity:0}to{opacity:1}}
+@keyframes slidein{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes slideup{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+
+@media(max-width:720px){
+  .filterbar{display:none}
+  .filterfab{
+    display:inline-flex;align-items:center;gap:8px;position:fixed;
+    inset-inline-start:16px;bottom:16px;z-index:50;
+    background:var(--board);color:#fff;border:0;border-radius:999px;
+    padding:13px 20px;font:inherit;font-size:14.5px;font-weight:700;
+    box-shadow:0 6px 20px rgba(9,42,33,.35);cursor:pointer;
+  }
+  .filterfab .filterbadge{background:var(--tag);color:var(--tag-ink)}
+  .sheet-overlay{align-items:flex-end;justify-content:center}
+  .sheet{width:100%;height:auto;max-height:86vh;border-radius:14px 14px 0 0;animation:slideup .18s ease}
+  .gridwrap{padding-bottom:88px}
+}

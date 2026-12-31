@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { formatEGP, storeConfig } from "@/lib/config";
 import type { Product, ShippingZone } from "@/lib/types";
@@ -15,6 +15,21 @@ const bands = [
   { key: "b5", label: "أكثر من 20,000", min: 20000, max: Infinity },
 ];
 
+const sortOptions = [
+  { key: "code-asc", label: "الأقدم (كود 001 →)" },
+  { key: "code-desc", label: "الأحدث" },
+  { key: "price-asc", label: "الأرخص أولاً" },
+  { key: "price-desc", label: "الأغلى أولاً" },
+];
+
+function FilterIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" width="18" height="18">
+      <path d="M4 6h16M7 12h10M10 18h4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Storefront({
   products,
   zones,
@@ -27,6 +42,22 @@ export function Storefront({
   const [category, setCategory] = useState("all");
   const [band, setBand] = useState("all");
   const [sort, setSort] = useState("code-asc");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const categories = useMemo(() => {
     const set = new Set(products.map((product) => product.category));
@@ -43,8 +74,7 @@ export function Storefront({
         product.name.toLowerCase().includes(term) ||
         String(product.code).includes(term) ||
         product.category.toLowerCase().includes(term);
-      const matchesCategory =
-        category === "all" || product.category === category;
+      const matchesCategory = category === "all" || product.category === category;
       const matchesBand =
         product.price >= selectedBand.min && product.price <= selectedBand.max;
       return matchesQuery && matchesCategory && matchesBand;
@@ -58,6 +88,19 @@ export function Storefront({
     return sorted;
   }, [products, query, category, band, sort]);
 
+  const activeCount =
+    (category !== "all" ? 1 : 0) +
+    (band !== "all" ? 1 : 0) +
+    (query.trim() ? 1 : 0) +
+    (sort !== "code-asc" ? 1 : 0);
+
+  function resetFilters() {
+    setQuery("");
+    setCategory("all");
+    setBand("all");
+    setSort("code-asc");
+  }
+
   const cheapest = products.reduce(
     (min, product) => (product.price < min ? product.price : min),
     products[0]?.price ?? 0,
@@ -67,98 +110,147 @@ export function Storefront({
 
   return (
     <>
-      <div className="toolbar">
-        <div className="shell">
-          <div className="toolrow">
-            <div className="searchrow">
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="دوّر بالاسم أو بكود المنتج…"
-                aria-label="بحث بالاسم أو رقم المنتج"
-              />
-            </div>
-            <span className="count">{visible.length} منتج</span>
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-              aria-label="ترتيب النتائج"
-              style={{
-                border: "1px solid var(--rule-strong)",
-                borderRadius: "var(--r)",
-                padding: "10px 12px",
-                background: "var(--surface)",
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              <option value="code-asc">الأقدم (كود 001 →)</option>
-              <option value="code-desc">الأحدث</option>
-              <option value="price-asc">الأرخص أولاً</option>
-              <option value="price-desc">الأغلى أولاً</option>
-            </select>
-          </div>
-
-          <div className="chips">
-            <button
-              className="chip"
-              aria-pressed={category === "all"}
-              onClick={() => setCategory("all")}
-            >
-              كل الأقسام
+      <div className="filterbar">
+        <div className="shell filterbar-inner">
+          <button
+            className="filterbtn"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="filters-sheet"
+          >
+            <FilterIcon />
+            <span>فلترة</span>
+            {activeCount > 0 ? (
+              <span className="filterbadge">{activeCount}</span>
+            ) : null}
+          </button>
+          <span className="count">{visible.length} منتج</span>
+          {activeCount > 0 ? (
+            <button className="filterclear" onClick={resetFilters}>
+              امسح الفلاتر
             </button>
-            {categories.map((item) => (
-              <button
-                key={item}
-                className="chip"
-                aria-pressed={category === item}
-                onClick={() => setCategory(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-
-          <div className="chips">
-            {bands.map((item) => (
-              <button
-                key={item.key}
-                className="chip"
-                aria-pressed={band === item.key}
-                onClick={() => setBand(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          ) : null}
         </div>
       </div>
 
+      <button
+        className="filterfab"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-controls="filters-sheet"
+      >
+        <FilterIcon />
+        <span>فلترة</span>
+        {activeCount > 0 ? <span className="filterbadge">{activeCount}</span> : null}
+      </button>
+
+      {open ? (
+        <div className="sheet-overlay" onClick={() => setOpen(false)}>
+          <aside
+            id="filters-sheet"
+            className="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="فلترة النتائج"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="sheet-head">
+              <h2>فلترة النتائج</h2>
+              <button
+                className="sheet-close"
+                onClick={() => setOpen(false)}
+                aria-label="إغلاق"
+              >
+                ✕
+              </button>
+            </header>
+
+            <div className="sheet-body">
+              <div className="field">
+                <label htmlFor="filter-q">بحث</label>
+                <input
+                  id="filter-q"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="دوّر بالاسم أو بكود المنتج…"
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="filter-sort">الترتيب</label>
+                <select
+                  id="filter-sort"
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value)}
+                >
+                  {sortOptions.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field">
+                <label>الأقسام</label>
+                <div className="chips">
+                  <button
+                    className="chip"
+                    aria-pressed={category === "all"}
+                    onClick={() => setCategory("all")}
+                  >
+                    كل الأقسام
+                  </button>
+                  {categories.map((item) => (
+                    <button
+                      key={item}
+                      className="chip"
+                      aria-pressed={category === item}
+                      onClick={() => setCategory(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="field">
+                <label>السعر</label>
+                <div className="chips">
+                  {bands.map((item) => (
+                    <button
+                      key={item.key}
+                      className="chip"
+                      aria-pressed={band === item.key}
+                      onClick={() => setBand(item.key)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <footer className="sheet-foot">
+              <button className="btn btn-ghost" onClick={resetFilters}>
+                امسح
+              </button>
+              <button className="btn" onClick={() => setOpen(false)}>
+                عرض {visible.length} منتج
+              </button>
+            </footer>
+          </aside>
+        </div>
+      ) : null}
+
       <div className="shell gridwrap">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "8px 16px",
-            alignItems: "center",
-            marginBottom: 14,
-            fontSize: 13,
-            color: "var(--ink-soft)",
-          }}
-        >
+        <div className="factsline">
           <span>
-            <b style={{ fontFamily: "Kufam", color: "var(--board)" }}>
-              {products.length}
-            </b>{" "}
-            منتج معلن
+            <b>{products.length}</b> منتج معلن
           </span>
           <span>
-            أرخص حاجة{" "}
-            <b style={{ fontFamily: "Kufam", color: "var(--board)" }}>
-              {formatEGP(cheapest)}
-            </b>{" "}
-            جنيه
+            أرخص حاجة <b>{formatEGP(cheapest)}</b> جنيه
           </span>
           <span>
             شحن {nearZone ? formatEGP(nearZone.cost) : "200"} جنيه للقاهرة والجيزة
@@ -171,6 +263,11 @@ export function Storefront({
         {visible.length === 0 ? (
           <div className="empty">
             مفيش منتج مطابق. جرّب كلمة تانية أو شيل الفلاتر.
+            <div style={{ marginTop: 14 }}>
+              <button className="btn btn-ghost" onClick={resetFilters}>
+                شيل الفلاتر
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid">
@@ -220,10 +317,7 @@ export function Storefront({
           </div>
         )}
 
-        <div
-          className="note"
-          style={{ marginTop: 22, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}
-        >
+        <div className="note storenote">
           <span>
             الأسعار بتتأكد على واتساب قبل الشحن. الاستلام من بنها أو كفر شكر
             مجاناً، والتوصيل لكل المحافظات.
