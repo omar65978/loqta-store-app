@@ -548,5 +548,45 @@
     "image": "https://safqqa.com/storage/products/19c19809-358a-4c14-808a-1d05940a31d2.webp",
     "description": "",
     "image_url": "/products/464.webp"
+  },
+  {
+    "code": 199,
+    "n": 2,
+    "name": "سيارة أطفال كهربائية بيللي بوب",
+    "category": "ألعاب أطفال",
+    "sell_price": 9770,
+    "image": "https://safqqa.com/storage/products/rjD4GdiwCOkMXQgKaoh4sLDg6iMlYs6XEOQgOfNj.webp",
+    "description": "",
+    "image_url": "/products/199.webp"
+  },
+  {
+    "code": 182,
+    "n": 6,
+    "name": "مجموعة تركيب طائرة الإطفاء LEGO Technic – 134 قطعة",
+    "category": "ألعاب أطفال",
+    "sell_price": 11050,
+    "image": "https://safqqa.com/storage/products/a7ebb947-9a55-4481-b02e-5e9f85a83540.webp",
+    "description": "",
+    "image_url": "/products/182.webp"
+  },
+  {
+    "code": 183,
+    "n": 7,
+    "name": "مجموعة ليجو سوبر ماريو رحلة عربة منجم ديدي كونج",
+    "category": "ألعاب أطفال",
+    "sell_price": 11050,
+    "image": "https://safqqa.com/storage/products/ee927fb2-774d-4caa-8d0d-583b411489d0.webp",
+    "description": "",
+    "image_url": "/products/183.webp"
+  },
+  {
+    "code": 209,
+    "n": 24,
+    "name": "شنطة جولف  من Wilson",
+    "category": "رياضة ولياقة",
+    "sell_price": 6630,
+    "image": "https://safqqa.com/storage/products/hLEh1kBN6U8B2sAlAButRVeYwtw9ETslVMnS8AZu-d41b8a7a1bb0.webp",
+    "description": "",
+    "image_url": "/products/209.webp"
   }
 ]

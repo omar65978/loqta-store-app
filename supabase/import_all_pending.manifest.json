@@ -57,13 +57,17 @@
     112,
     196,
     299,
-    464
+    464,
+    199,
+    182,
+    183,
+    209
   ],
   "skipped": {
     "noPrice": [],
     "noName": [],
     "noCategory": []
   },
-  "totalRecords": 55,
+  "totalRecords": 59,
   "totalBatches": 1
 }
