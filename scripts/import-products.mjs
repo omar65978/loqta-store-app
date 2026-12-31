@@ -19,6 +19,13 @@
  * السكربت مابيمسحش أي منتج تاني: بيعمل upsert بالكود بس.
  *
  * الوصف: لو مفيش وصف، بيتولّد سطر قصير من الاسم والقسم (أو --no-desc).
+ *
+ * --clear-demo: في أول دفعة بس — بيمسح الـ26 منتج ديمو (كود 1..26) قبل الإدخال.
+ * الأوردرات الديمو مش بتتأثر (order_items بيحفظ اسم وكود وسعر المنتج وقت البيع).
+ *
+ * أعمدة الملف: بيقبل أسماء متعددة لكل حقل (name/product_name/الاسم، category/القسم،
+ * image/image_url/الصورة، والسعر بأي اسم من أسماء السعر). لو عمود أساسي مش موجود
+ * في الملف، بيوقف ويقول اسمه الناقص بدل ما يستورد صفوف ناقصة.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
@@ -37,6 +44,7 @@ const size = Number(arg("size", "50"));
 const priceField = arg("price-field", "");
 const wantDesc = !has("no-desc");
 const defaultStock = Number(arg("stock", "1"));
+const clearDemo = has("clear-demo");
 
 if (!inPath) {
   console.error("لازم --in <file>");
@@ -66,16 +74,21 @@ const PRICE_FIELDS = priceField
   : ["sell_price_verified", "verified_sell_price", "verified_price", "sell_price"];
 
 const HEADER_MAP = {
-  code: "code", "الكود": "code", "كود": "code",
-  name: "name", "الاسم": "name", "اسم المنتج": "name", title: "name",
-  category: "category", "القسم": "category", "التصنيف": "category",
-  image_url: "image_url", image: "image_url", "الصورة": "image_url", img: "image_url",
+  code: "code", "الكود": "code", "كود": "code", sku: "code", id: "code",
+  name: "name", product_name: "name", title: "name", "الاسم": "name", "اسم المنتج": "name",
+  category: "category", cat: "category", "القسم": "category", "التصنيف": "category",
+  image_url: "image_url", image: "image_url", img: "image_url", photo: "image_url",
+  "الصورة": "image_url", "رابط الصورة": "image_url",
   condition: "condition", "الحالة": "condition",
-  description: "description", "الوصف": "description",
-  stock: "stock", "المخزون": "stock",
-  ships_by: "ships_by", "مين بيشحن": "ships_by",
+  description: "description", desc: "description", "الوصف": "description",
+  stock: "stock", qty: "stock", "المخزون": "stock",
+  ships_by: "ships_by", "مين بيشحن": "ships_by", shipping: "ships_by",
   slug: "slug",
 };
+
+const REQUIRED = { name: ["name", "product_name", "title", "الاسم", "اسم المنتج"],
+  category: ["category", "cat", "القسم", "التصنيف"],
+  image_url: ["image_url", "image", "img", "photo", "الصورة", "رابط الصورة"] };
 
 function parseCsv(text) {
   const rows = [];
@@ -103,6 +116,28 @@ const records = extname(inPath).toLowerCase() === ".csv" ? parseCsv(raw) : JSON.
 if (!Array.isArray(records)) {
   console.error("الملف لازم يكون مصفوفة منتجات");
   process.exit(1);
+}
+
+// فحص وجود الأعمدة المطلوبة في الملف (مش في كل صف) — قبل أي استيراد
+function checkColumns() {
+  const sample = records[0] || {};
+  const headers = Object.keys(sample);
+  const missing = [];
+  for (const [field, aliases] of Object.entries(REQUIRED)) {
+    const present = headers.some((h) => aliases.includes(h.trim()));
+    if (!present) missing.push(`${field} (${aliases.join(" / ")})`);
+  }
+  const pricePresent = PRICE_FIELDS.some((f) => headers.includes(f));
+  if (!pricePresent) missing.push(`السعر (${PRICE_FIELDS.join(" / ")})`);
+  return missing;
+}
+
+const missingColumns = checkColumns();
+if (missingColumns.length) {
+  console.error("الملف ناقصه أعمدة، مش هستورد أي صف:");
+  for (const m of missingColumns) console.error(" - " + m);
+  console.error("الأعمدة اللي في الملف: " + Object.keys(records[0] || {}).join(", "));
+  process.exit(3);
 }
 
 const pickMapped = (rec, field) => {
@@ -194,7 +229,7 @@ const sql = rows.length
 -- المصدر: ${inPath}
 begin;
 
-insert into public.products (code, slug, name, description, price, condition, category, image_url, ships_by, stock, is_active)
+${clearDemo ? "-- استبدال منتجات الديمو (26 منتج بكود 1..26) — الأوردرات محفوظة في order_items\ndelete from public.products where code between 1 and 26;\n" : ""}insert into public.products (code, slug, name, description, price, condition, category, image_url, ships_by, stock, is_active)
 values
 ${values}
 on conflict (code) do update set
