@@ -272,3 +272,6 @@ table.data tr:hover td{background:#fafbf6}
   .sheet{width:100%;height:auto;max-height:86vh;border-radius:14px 14px 0 0;animation:slideup .18s ease}
   .gridwrap{padding-bottom:88px}
 }
+
+/* ---------- مين بيشحن ---------- */
+.cond.ships{background:#fff7d9;border-color:#efd27a;color:#5a4300;font-weight:600}

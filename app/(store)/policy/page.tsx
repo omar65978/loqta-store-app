@@ -40,6 +40,13 @@ export default function PolicyPage() {
           على إجمالي المنتجات قبل التأكيد.
         </p>
 
+        <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 10 }}>
+          {storeConfig.fulfillment.note}
+          {storeConfig.fulfillment.carrierName
+            ? ` شركة الشحن اللي بنتعامل معاها: ${storeConfig.fulfillment.carrierName}.`
+            : ""}
+        </p>
+
         <h2>الدفع</h2>
         <ul>
           <li>{storeConfig.payment.label} فقط — بتدفع للمندوب وقت الاستلام.</li>

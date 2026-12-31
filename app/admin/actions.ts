@@ -37,6 +37,8 @@ export async function saveProduct(formData: FormData) {
   const imageUrl = String(formData.get("image_url") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const isActive = formData.get("is_active") === "on";
+  const shipsByRaw = String(formData.get("ships_by") ?? "").trim();
+  const shipsBy = shipsByRaw === "carrier" ? "carrier" : "store";
 
   if (!name || !category || !code || Number.isNaN(price)) {
     redirect(id ? `/admin/products/${id}?error=missing` : "/admin/products/new?error=missing");
@@ -51,6 +53,7 @@ export async function saveProduct(formData: FormData) {
     condition: condition || null,
     stock,
     image_url: imageUrl || null,
+    ships_by: shipsBy,
     description: description || null,
     is_active: isActive,
     updated_at: new Date().toISOString(),

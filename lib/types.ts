@@ -8,6 +8,7 @@ export type Product = {
   condition: string | null;
   category: string;
   image_url: string | null;
+  ships_by: "store" | "carrier";
   stock: number;
   is_active: boolean;
   created_at: string;

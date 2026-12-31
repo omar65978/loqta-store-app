@@ -27,10 +27,18 @@ export const storeConfig = {
     cost: 0,
   },
 
-  // مين بيشحن الأوردرات — لسه مفتوح، بيتغير من هنا لما يتحدد
+  // مين بيشحن — الشحن على حسب السلعة: المتجر بيشحن بعضها وشركة شحن بتشحن الباقي.
+  // الحقل الأساسي على مستوى كل منتج (products.ships_by)، واللي تحت ده للعرض والإعدادات.
   fulfillment: {
-    shipsBy: "", // مثال: "شحن خاص" أو اسم شركة التوصيل
-    note: "التوصيل بيتم بعد تأكيد الأوردر بالتليفون أو واتساب.",
+    // اسم شركة الشحن — سيبها فاضية لحد ما تتحدد، وأول ما تكتبها هتظهر في صفحات المنتجات
+    carrierName: "",
+    // القيمة الافتراضية لأي منتج من غير تحديد (منتج جديد أو قديم)
+    defaultShipsBy: "store" as "store" | "carrier",
+    labels: {
+      store: "المتجر بيشحن بنفسه",
+      carrier: "شركة شحن",
+    },
+    note: "الشحن على حسب السلعة: بعض السلع المتجر بيشحنها بنفسه وبعضها بيتشحن عن طريق شركة شحن. اللي بيشحن بيظهر في صفحة كل منتج.",
   },
 
   // أسعار الشحن — دي نفس القيم اللي بتتحط في جدول shipping_zones
@@ -178,6 +186,14 @@ export function formatEGP(value: number): string {
   return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0 }).format(
     Math.round(value),
   );
+}
+
+export function shipsByLabel(value?: string | null): string {
+  const { carrierName, labels } = storeConfig.fulfillment;
+  if (value === "carrier") {
+    return carrierName ? `${labels.carrier} — ${carrierName}` : labels.carrier;
+  }
+  return labels.store;
 }
 
 export function whatsappLink(text?: string): string {

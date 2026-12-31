@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AddToCart } from "@/components/add-to-cart";
-import { formatEGP, storeConfig, whatsappLink } from "@/lib/config";
+import { formatEGP, shipsByLabel, storeConfig, whatsappLink } from "@/lib/config";
 import type { Product } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +52,7 @@ export default async function ProductPage({
             <span className="cond">
               {product.stock > 0 ? "متوفر" : "اطلب للتأكيد"}
             </span>
+            <span className="cond ships">بيتشحن: {shipsByLabel(product.ships_by)}</span>
           </div>
 
           {product.description ? (
@@ -88,6 +89,11 @@ export default async function ProductPage({
             والجيزة والقليوبية والدلتا، و
             {formatEGP(storeConfig.shipping.zones[1].cost)} جنيه لباقي المحافظات.
             الاستلام من بنها أو كفر شكر مجاناً.
+            <br />
+            <span style={{ color: "var(--ink)" }}>
+              الشحن على حسب السلعة — المنتج ده بيتشحن عن طريق:{" "}
+              <b>{shipsByLabel(product.ships_by)}</b>.
+            </span>
           </div>
         </div>
       </div>

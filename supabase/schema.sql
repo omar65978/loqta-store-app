@@ -34,6 +34,8 @@ create table if not exists public.products (
   condition text default 'جديد',
   category text not null,
   image_url text,
+  -- مين بيشحن: المتجر نفسه ولا شركة شحن
+  ships_by text not null default 'store' check (ships_by in ('store', 'carrier')),
   stock integer not null default 0,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),

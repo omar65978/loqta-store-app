@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatEGP } from "@/lib/config";
+import { formatEGP, shipsByLabel } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +8,7 @@ export default async function AdminProducts() {
   const supabase = await createClient();
   const { data: products } = await supabase
     .from("products")
-    .select("id, code, name, category, price, stock, is_active")
+    .select("id, code, name, category, price, stock, is_active, ships_by")
     .order("code", { ascending: true });
 
   return (
@@ -29,6 +29,7 @@ export default async function AdminProducts() {
               <th>القسم</th>
               <th>السعر</th>
               <th>المخزون</th>
+              <th>مين بيشحن</th>
               <th>ظاهر</th>
               <th />
             </tr>
@@ -41,6 +42,7 @@ export default async function AdminProducts() {
                 <td style={{ fontSize: 12.5 }}>{product.category}</td>
                 <td>{formatEGP(product.price)} جنيه</td>
                 <td>{product.stock}</td>
+                <td style={{ fontSize: 12.5 }}>{shipsByLabel(product.ships_by)}</td>
                 <td>{product.is_active ? "أيوة" : "لأ"}</td>
                 <td>
                   <Link

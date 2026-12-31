@@ -90,6 +90,23 @@ export function ProductForm({ product }: { product?: Product }) {
           />
         </div>
         <div className="field">
+          <label htmlFor="ships_by">مين بيشحن المنتج</label>
+          <select
+            id="ships_by"
+            name="ships_by"
+            defaultValue={
+              product?.ships_by ?? storeConfig.fulfillment.defaultShipsBy
+            }
+          >
+            <option value="store">{storeConfig.fulfillment.labels.store}</option>
+            <option value="carrier">
+              {storeConfig.fulfillment.carrierName
+                ? `${storeConfig.fulfillment.labels.carrier} — ${storeConfig.fulfillment.carrierName}`
+                : storeConfig.fulfillment.labels.carrier}
+            </option>
+          </select>
+        </div>
+        <div className="field">
           <label htmlFor="image_url">رابط الصورة</label>
           <input
             id="image_url"
