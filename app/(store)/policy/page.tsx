@@ -50,11 +50,21 @@ export default function PolicyPage() {
         </ul>
 
         <h2>{storeConfig.returns.title}</h2>
-        <ul>
-          {storeConfig.returns.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
+        <p style={{ fontSize: 14.5, color: "var(--ink-soft)" }}>
+          {storeConfig.returns.intro}
+        </p>
+        {storeConfig.returns.sections.map((section) => (
+          <div key={section.heading}>
+            <h3 style={{ fontSize: 15, marginBlock: "16px 6px" }}>
+              {section.heading}
+            </h3>
+            <ul>
+              {section.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
 
         <h2>للتواصل</h2>
         <p style={{ fontSize: 14.5 }}>
