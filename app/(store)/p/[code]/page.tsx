@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AddToCart } from "@/components/add-to-cart";
+import { ProductImage } from "@/components/product-image";
 import { formatEGP, shipsByLabel, storeConfig, whatsappLink } from "@/lib/config";
 import type { Product } from "@/lib/types";
 
@@ -32,12 +33,7 @@ export default async function ProductPage({
 
       <div className="pdp">
         <div className="pdp-media">
-          {product.image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.image_url} alt={product.name} />
-          ) : (
-            <div className="empty">بدون صورة</div>
-          )}
+          <ProductImage src={product.image_url} name={product.name} loading="eager" />
         </div>
 
         <div>

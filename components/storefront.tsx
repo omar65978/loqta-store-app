@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
+import { ProductImage } from "@/components/product-image";
 import { formatEGP, storeConfig } from "@/lib/config";
 import type { Product, ShippingZone } from "@/lib/types";
 
@@ -274,14 +275,7 @@ export function Storefront({
             {visible.map((product) => (
               <article className="card" key={product.id}>
                 <Link href={`/p/${product.code}`} className="thumb">
-                  {product.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={product.image_url} alt={product.name} loading="lazy" />
-                  ) : (
-                    <span style={{ color: "var(--ink-soft)", fontSize: 13 }}>
-                      بدون صورة
-                    </span>
-                  )}
+                  <ProductImage src={product.image_url} name={product.name} />
                 </Link>
                 <div className="cardbody">
                   <span className="code">كود {String(product.code).padStart(3, "0")}</span>
