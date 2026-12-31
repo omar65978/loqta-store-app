@@ -70,13 +70,26 @@
     311,
     232,
     449,
-    526
+    526,
+    418,
+    251,
+    291,
+    609,
+    510,
+    603,
+    386,
+    360,
+    588,
+    380,
+    545,
+    532,
+    578
   ],
   "skipped": {
     "noPrice": [],
     "noName": [],
     "noCategory": []
   },
-  "totalRecords": 68,
+  "totalRecords": 81,
   "totalBatches": 1
 }
