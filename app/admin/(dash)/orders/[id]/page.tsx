@@ -25,7 +25,7 @@ export default async function OrderDetail({
   return (
     <>
       <div className="adminhead">
-        <h1>أوردر {order.order_number}</h1>
+        <h1>أوردر <span className="num">{order.order_number}</span></h1>
         <Link className="btn btn-ghost btn-sm" href="/admin/orders">
           رجوع للقايمة
         </Link>

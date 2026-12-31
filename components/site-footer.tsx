@@ -14,7 +14,7 @@ export default function SiteFooter() {
           <span className="sep" aria-hidden="true" />
           <Link href="/track">تتبّع أوردر</Link>
           <span className="sep" aria-hidden="true" />
-          <a href={whatsappLink()} target="_blank" rel="noopener">
+          <a href={whatsappLink()} target="_blank" rel="noopener" className="num">
             {storeConfig.whatsapp.display}
           </a>
           <span className="sep" aria-hidden="true" />

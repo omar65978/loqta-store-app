@@ -211,3 +211,7 @@ table.data tr:hover td{background:#fafbf6}
 .logincard{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:26px;width:100%;max-width:400px}
 .logincard h1{font-size:20px;margin-bottom:6px}
 .logincard p{font-size:13.5px;color:var(--ink-soft);margin-bottom:18px}
+
+/* أرقام التليفون وأرقام الأوردر: اتجاه LTR معزول عشان متتقلبش جوه نص عربي */
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.mono{direction:ltr;unicode-bidi:isolate;text-align:start}

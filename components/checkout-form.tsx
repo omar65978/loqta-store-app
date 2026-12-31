@@ -41,7 +41,7 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
           <div className="alert ok">
             تم تسجيل الأوردر. هنتواصل معاك على {form.phone} لتأكيده.
           </div>
-          <h2>أوردر رقم {done.order_number}</h2>
+          <h2>أوردر رقم <span className="num">{done.order_number}</span></h2>
           <p style={{ fontSize: 13.5, color: "var(--ink-soft)", marginBottom: 14 }}>
             الحالة:{" "}
             <span className={`badge ${done.status}`}>

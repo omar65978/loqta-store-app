@@ -33,7 +33,7 @@ export function SiteHeader() {
               <span className="item">الدفع عند الاستلام</span>
               <span className="item">توصيل لكل المحافظات</span>
               <span className="item">
-                واتساب <b>{storeConfig.whatsapp.display}</b>
+                واتساب <b className="num">{storeConfig.whatsapp.display}</b>
               </span>
               <a
                 className="topwa"

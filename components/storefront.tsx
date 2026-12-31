@@ -234,7 +234,7 @@ export function Storefront({
             target="_blank"
             rel="noopener"
           >
-            {storeConfig.whatsapp.display}
+            <span className="num">{storeConfig.whatsapp.display}</span>
           </a>
         </div>
       </div>

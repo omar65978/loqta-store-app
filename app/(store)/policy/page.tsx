@@ -70,7 +70,7 @@ export default function PolicyPage() {
         <p style={{ fontSize: 14.5 }}>
           واتساب/تليفون:{" "}
           <a href={`tel:+${storeConfig.whatsapp.number}`}>
-            <b>{storeConfig.whatsapp.display}</b>
+            <b className="num">{storeConfig.whatsapp.display}</b>
           </a>
         </p>
       </div>
