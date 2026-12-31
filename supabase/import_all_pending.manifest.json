@@ -83,13 +83,17 @@
     380,
     545,
     532,
-    578
+    578,
+    370,
+    487,
+    198,
+    314
   ],
   "skipped": {
     "noPrice": [],
     "noName": [],
     "noCategory": []
   },
-  "totalRecords": 81,
+  "totalRecords": 85,
   "totalBatches": 1
 }
