@@ -61,13 +61,22 @@
     199,
     182,
     183,
-    209
+    209,
+    295,
+    452,
+    501,
+    257,
+    107,
+    311,
+    232,
+    449,
+    526
   ],
   "skipped": {
     "noPrice": [],
     "noName": [],
     "noCategory": []
   },
-  "totalRecords": 59,
+  "totalRecords": 68,
   "totalBatches": 1
 }
