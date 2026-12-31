@@ -89,13 +89,14 @@
     198,
     314,
     340,
-    521
+    521,
+    499
   ],
   "skipped": {
     "noPrice": [],
     "noName": [],
     "noCategory": []
   },
-  "totalRecords": 87,
+  "totalRecords": 88,
   "totalBatches": 1
 }
