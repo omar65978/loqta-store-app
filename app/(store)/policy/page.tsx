@@ -1,0 +1,69 @@
+import { formatEGP, storeConfig } from "@/lib/config";
+
+export const metadata = { title: "الشحن والإرجاع — متجر لقطة" };
+
+export default function PolicyPage() {
+  const [near, far] = storeConfig.shipping.zones;
+  return (
+    <div className="shell page">
+      <div className="prose">
+        <h1>الشحن والإرجاع</h1>
+
+        <h2>الشحن</h2>
+        <p style={{ fontSize: 14.5, color: "var(--ink-soft)" }}>
+          {storeConfig.shipping.deliveryNote}
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>المنطقة</th>
+              <th>سعر الشحن</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{storeConfig.pickup.label}</td>
+              <td>مجاناً</td>
+            </tr>
+            <tr>
+              <td>{near.label}</td>
+              <td>{formatEGP(near.cost)} جنيه</td>
+            </tr>
+            <tr>
+              <td>{far.label}</td>
+              <td>{formatEGP(far.cost)} جنيه</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 10 }}>
+          سعر الشحن بيظهر تلقائي في صفحة إتمام الأوردر حسب المحافظة، وبيتضاف
+          على إجمالي المنتجات قبل التأكيد.
+        </p>
+
+        <h2>الدفع</h2>
+        <ul>
+          <li>{storeConfig.payment.label} فقط — بتدفع للمندوب وقت الاستلام.</li>
+          <li>مفيش أي دفع أونلاين ومفيش رسوم مخفية.</li>
+          <li>
+            كل أوردر بيتسجل بحالة «جديد» لحد ما نتأكد منه بالتليفون أو واتساب.
+          </li>
+        </ul>
+
+        <h2>{storeConfig.returns.title}</h2>
+        <ul>
+          {storeConfig.returns.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+
+        <h2>للتواصل</h2>
+        <p style={{ fontSize: 14.5 }}>
+          واتساب/تليفون:{" "}
+          <a href={`tel:+${storeConfig.whatsapp.number}`}>
+            <b>{storeConfig.whatsapp.display}</b>
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+}
