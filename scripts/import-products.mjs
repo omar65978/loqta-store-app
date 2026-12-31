@@ -1,45 +1,48 @@
 #!/usr/bin/env node
 /**
- * استيراد كتالوج المنتجات الحقيقية (من صفقة) لمتجر لقطة.
+ * استيراد منتجات على دفعات (batches) لمتجر لقطة — ملف SQL لكل دفعة.
  *
- * الاستخدام:
- *   node scripts/import-products.mjs --in /downloads/catalog.json \
- *        --out supabase/import_products.sql [--replace] [--dry-run]
+ *   node scripts/import-products.mjs --in /downloads/verified_batch1.json \
+ *        --out supabase/import_batch1.sql --batch 1 --size 50
  *
- * المدخلات: JSON (مصفوفة كائنات) أو CSV (بترويسة).
- * الأعمدة المفهومة (عربي أو إنجليزي):
- *   code / الكود        اختياري — لو مش موجود بيتولد 1..N بالترتيب
- *   name / الاسم        مطلوب
- *   category / القسم    مطلوب
- *   price / السعر       مطلوب — سعر البيع النهائي بالجنيه (زي ما جاي من الكتالوج)
- *   image_url / الصورة  رابط صورة أو مسار داخل /public
- *   condition / الحالة  اختياري (افتراضي: جديد)
- *   description / الوصف اختياري
- *   stock / المخزون     اختياري (افتراضي: 1)
- *   ships_by / مين بيشحن  اختياري: store | carrier — لو مش موجود بيتحدد من القسم
+ * المدخلات: JSON (مصفوفة) أو CSV. كل صف لازم يكون فيه: الاسم، القسم، سعر البيع
+ * النهائي المؤكد، والصورة (رابط أو مسار محلي /products/xxx.jpg).
  *
- * المخرجات: ملف SQL فيه المعاملة كلها + select للتحقق. السكربت مابيكتبش في
- * الداتابيز بنفسه — الـ SQL بيتنفذ بعد المراجعة.
+ * السعر: بيقرأ أول حقل موجود من دول بالترتيب:
+ *   sell_price_verified, verified_sell_price, verified_price, sell_price
+ * (أو الحقل اللي تحدده بـ --price-field). أي صف من غير سعر موجب بيتستبعد.
+ *
+ * الكود: ثابت لكل منتج = ترتيبه في الملف (1..N). عشان كده الدفعات المختلفة
+ * بتحافظ على نفس الأكواد ومابتتصادمش.
+ *
+ * الدفعة: --batch 1 --size 50 معناها أول 50 صف. الدفعة 2 = الصفوف 51..100.
+ * السكربت مابيمسحش أي منتج تاني: بيعمل upsert بالكود بس.
+ *
+ * الوصف: لو مفيش وصف، بيتولّد سطر قصير من الاسم والقسم (أو --no-desc).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
 
 const args = process.argv.slice(2);
-function arg(name, fallback = "") {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0 ? args[i + 1] : fallback;
-}
-const has = (name) => args.includes(`--${name}`);
+const arg = (n, d = "") => {
+  const i = args.indexOf(`--${n}`);
+  return i >= 0 ? args[i + 1] : d;
+};
+const has = (n) => args.includes(`--${n}`);
 
 const inPath = arg("in");
-const outPath = arg("out", "supabase/import_products.sql");
-const replace = has("replace");
+const outPath = arg("out", "supabase/import_batch.sql");
+const batch = Number(arg("batch", "1"));
+const size = Number(arg("size", "50"));
+const priceField = arg("price-field", "");
+const wantDesc = !has("no-desc");
+const defaultStock = Number(arg("stock", "1"));
+
 if (!inPath) {
   console.error("لازم --in <file>");
   process.exit(1);
 }
 
-/** الأقسام التقيلة بتتشحن عن طريق شركة شحن، والباقي المتجر بيشحنه بنفسه. */
 const CARRIER_CATEGORIES = new Set([
   "أجهزة منزلية",
   "أدوات ومعدات",
@@ -50,16 +53,27 @@ const CARRIER_CATEGORIES = new Set([
   "أثاث ومفروشات وديكور",
 ]);
 
+const CONDITION_MAP = {
+  new: "جديد",
+  used: "مستعمل",
+  "open box": "علبة مفتوحة",
+  "open-box": "علبة مفتوحة",
+  refurbished: "مجدد",
+};
+
+const PRICE_FIELDS = priceField
+  ? [priceField]
+  : ["sell_price_verified", "verified_sell_price", "verified_price", "sell_price"];
+
 const HEADER_MAP = {
-  code: "code", "الكود": "code", "كود": "code", id: "code",
+  code: "code", "الكود": "code", "كود": "code",
   name: "name", "الاسم": "name", "اسم المنتج": "name", title: "name",
   category: "category", "القسم": "category", "التصنيف": "category",
-  price: "price", "السعر": "price", "سعر البيع": "price",
   image_url: "image_url", image: "image_url", "الصورة": "image_url", img: "image_url",
   condition: "condition", "الحالة": "condition",
   description: "description", "الوصف": "description",
   stock: "stock", "المخزون": "stock",
-  ships_by: "ships_by", "مين بيشحن": "ships_by", shipping: "ships_by",
+  ships_by: "ships_by", "مين بيشحن": "ships_by",
   slug: "slug",
 };
 
@@ -91,84 +105,96 @@ if (!Array.isArray(records)) {
   process.exit(1);
 }
 
-function pick(rec, field) {
+const pickMapped = (rec, field) => {
   for (const [header, mapped] of Object.entries(HEADER_MAP)) {
     if (mapped !== field) continue;
-    if (rec[header] !== undefined && rec[header] !== null && String(rec[header]).trim() !== "") {
-      return String(rec[header]).trim();
-    }
+    const v = rec[header];
+    if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
   }
   return "";
-}
+};
+
+const pickPrice = (rec) => {
+  for (const f of PRICE_FIELDS) {
+    const v = rec[f];
+    if (v === undefined || v === null || String(v).trim() === "") continue;
+    const n = Number(String(v).replace(/[^\d.]/g, ""));
+    if (Number.isFinite(n) && n > 0) return { value: n, field: f };
+  }
+  return null;
+};
 
 const q = (v) => (v === null || v === undefined || v === "" ? "null" : `'${String(v).replace(/'/g, "''")}'`);
-const num = (v) => (v === "" || Number.isNaN(Number(v)) ? null : Number(v));
 
-const seenCodes = new Set();
-const seenSlugs = new Set();
+/** وصف قصير مبني على الاسم والقسم — مفيش أي مواصفة مخترعة. */
+function makeDescription(name, category, code) {
+  const templates = [
+    `${name} — من قسم ${category} في متجر لقطة. السعر معلن بالكامل ومفيش رسوم مخفية، والدفع عند الاستلام مع توصيل لكل محافظات مصر.`,
+    `${name}، واحد من اختيارات قسم ${category}. بنعرضه بسعره النهائي، وتقدر تستلمه في بيتك والدفع عند الاستلام.`,
+    `${name} ضمن ${category} — منتج بكود وسعر معلن، والشحن لكل المحافظات مع إمكانية الاستلام من بنها أو كفر شكر.`,
+    `${name} من ${category}. لو محتاج تفاصيل أكتر قبل ما تطلب، كلّمنا على واتساب وهنرد عليك.`,
+  ];
+  return templates[code % templates.length];
+}
+
+const start = (batch - 1) * size;
+const slice = records.slice(start, start + size);
+
 const rows = [];
-const problems = [];
+const skipped = { noPrice: [], noName: [], noCategory: [] };
 
-records.forEach((rec, index) => {
-  const name = pick(rec, "name");
-  const category = pick(rec, "category");
-  const price = num(pick(rec, "price"));
-  if (!name) problems.push(`سطر ${index + 1}: بدون اسم`);
-  if (!category) problems.push(`سطر ${index + 1}: بدون قسم`);
-  if (price === null || price <= 0) problems.push(`سطر ${index + 1}: سعر غير صالح`);
+slice.forEach((rec, i) => {
+  const index = start + i;
+  const code = Number(rec.code) || index + 1;
+  const name = pickMapped(rec, "name") || String(rec.name || "").trim();
+  const category = pickMapped(rec, "category") || String(rec.category || "").trim();
+  const price = pickPrice(rec);
+  if (!name) return skipped.noName.push(code);
+  if (!category) return skipped.noCategory.push(code);
+  if (!price) return skipped.noPrice.push({ code, name });
 
-  let code = num(pick(rec, "code"));
-  if (!code) code = index + 1;
-  while (seenCodes.has(code)) code += 1;
-  seenCodes.add(code);
-
-  let slug = pick(rec, "slug") || `p-${code}`;
-  while (seenSlugs.has(slug)) slug = `${slug}-x`;
-  seenSlugs.add(slug);
-
-  const shipsRaw = pick(rec, "ships_by");
+  const image = pickMapped(rec, "image_url") || String(rec.image || "").trim();
+  const shipsRaw = pickMapped(rec, "ships_by");
   const shipsBy =
     shipsRaw === "carrier" || shipsRaw === "store"
       ? shipsRaw
-      : CARRIER_CATEGORIES.has(category)
-        ? "carrier"
-        : "store";
+      : CARRIER_CATEGORIES.has(category) ? "carrier" : "store";
+  const description = pickMapped(rec, "description") || (wantDesc ? makeDescription(name, category, code) : "");
 
   rows.push({
     code,
-    slug,
+    slug: pickMapped(rec, "slug") || `p-${code}`,
     name,
+    description,
+    price: price.value,
+    condition:
+      CONDITION_MAP[(pickMapped(rec, "condition") || "").toLowerCase()] ||
+      pickMapped(rec, "condition") ||
+      "جديد",
     category,
-    price,
-    condition: pick(rec, "condition") || "جديد",
-    image_url: pick(rec, "image_url"),
-    description: pick(rec, "description"),
-    stock: num(pick(rec, "stock")) ?? 1,
+    image_url: image,
     ships_by: shipsBy,
+    stock: Number(pickMapped(rec, "stock") || defaultStock),
+    priceField: price.field,
   });
 });
 
-if (problems.length) {
-  console.error("الملف فيه مشاكل، مش هيتولد SQL:");
-  for (const p of problems.slice(0, 20)) console.error(" - " + p);
-  if (problems.length > 20) console.error(` ... و${problems.length - 20} كمان`);
-  process.exit(2);
-}
-
+const totalBatches = Math.ceil(records.length / size);
 const values = rows
   .map(
     (r) =>
-      `  (${r.code}, ${q(r.slug)}, ${q(r.name)}, ${q(r.description)}, ${r.price}, ${q(
-        r.condition,
-      )}, ${q(r.category)}, ${q(r.image_url)}, ${q(r.ships_by)}, ${r.stock})`,
+      `  (${r.code}, ${q(r.slug)}, ${q(r.name)}, ${q(r.description)}, ${r.price}, ${q(r.condition)}, ${q(
+        r.category,
+      )}, ${q(r.image_url)}, ${q(r.ships_by)}, ${r.stock})`,
   )
   .join(",\n");
 
-const sql = `-- استيراد كتالوج المنتجات — ${new Date().toISOString().slice(0, 10)}
--- المصدر: ${inPath} (${rows.length} منتج)
+const sql = rows.length
+  ? `-- دفعة ${batch} من ${totalBatches} — ${rows.length} منتج (الصفوف ${start + 1}..${start + slice.length})
+-- المصدر: ${inPath}
 begin;
 
-${replace ? "-- شيل منتجات الديمو (الأوردرات محفوظة: order_items بيحفظ اسم وكود وسعر المنتج وقت البيع)\ndelete from public.products;\n" : ""}insert into public.products (code, slug, name, description, price, condition, category, image_url, ships_by, stock, is_active)
+insert into public.products (code, slug, name, description, price, condition, category, image_url, ships_by, stock, is_active)
 values
 ${values}
 on conflict (code) do update set
@@ -186,16 +212,28 @@ on conflict (code) do update set
 
 commit;
 
-select count(*) as products, count(distinct category) as categories,
-       count(*) filter (where ships_by = 'carrier') as by_carrier,
-       count(*) filter (where image_url is null or image_url = '') as without_image
-from public.products;
-`;
+select count(*) as products, min(code) as min_code, max(code) as max_code from public.products;
+`
+  : "-- مفيش صفوف صالحة في الدفعة دي\n";
 
 writeFileSync(outPath, sql, "utf8");
+writeFileSync(
+  outPath.replace(/\.sql$/, "") + ".manifest.json",
+  JSON.stringify(
+    { batch, size, source: inPath, codes: rows.map((r) => r.code), skipped, totalRecords: records.length, totalBatches },
+    null,
+    2,
+  ),
+  "utf8",
+);
 
 const byCarrier = rows.filter((r) => r.ships_by === "carrier").length;
-console.log(`اتولد ${outPath}`);
-console.log(`منتجات: ${rows.length} | أقسام: ${new Set(rows.map((r) => r.category)).size} | شركة شحن: ${byCarrier} | المتجر: ${rows.length - byCarrier}`);
+console.log(`دفعة ${batch}/${totalBatches} — صفوف ${start + 1}..${start + slice.length} من ${records.length}`);
+console.log(`هيتستورد: ${rows.length} | شركة شحن: ${byCarrier} | المتجر: ${rows.length - byCarrier}`);
+console.log(`اتخطى: بدون سعر ${skipped.noPrice.length} | بدون اسم ${skipped.noName.length} | بدون قسم ${skipped.noCategory.length}`);
 console.log(`بدون صورة: ${rows.filter((r) => !r.image_url).length}`);
-console.log(replace ? "الوضع: استبدال منتجات الديمو" : "الوضع: إضافة/تحديث بالكود (من غير مسح)");
+console.log(`SQL: ${outPath}`);
+console.log(`المانيفست: ${outPath.replace(/\.sql$/, "")}.manifest.json`);
+if (skipped.noPrice.length) {
+  console.log("أول 5 بدون سعر:", skipped.noPrice.slice(0, 5).map((r) => `${r.code} ${r.name.slice(0, 30)}`).join(" | "));
+}
