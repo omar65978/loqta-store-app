@@ -73,3 +73,9 @@ npm run dev
 الريبو متوصل بـ Vercel، وكل push على `main` بيعمل deploy.
 متغيرات البيئة المطلوبة على Vercel: `NEXT_PUBLIC_SUPABASE_URL`،
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+## Live demo
+
+- الموقع: https://loqta-store-app.vercel.app
+- لوحة التحكم: https://loqta-store-app.vercel.app/admin
+- Supabase project: `loqta-store` (region: Europe)
