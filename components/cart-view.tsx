@@ -49,7 +49,7 @@ export function CartView() {
             </div>
             <div style={{ minWidth: 90, textAlign: "start" }}>
               <div className="price" style={{ fontSize: 16 }}>
-                {formatEGP(item.price * item.quantity)}
+                {formatEGPWithUnit(item.price * item.quantity)}
               </div>
               <button
                 className="btn btn-ghost btn-sm"

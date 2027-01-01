@@ -56,7 +56,7 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
                 <div className="line-sub">الكمية {item.quantity}</div>
               </div>
               <div className="price" style={{ fontSize: 15 }}>
-                {formatEGP(item.line_total)}
+                {formatEGPWithUnit(item.line_total)}
               </div>
             </div>
           ))}
@@ -234,7 +234,7 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
               </div>
             </div>
             <div className="price" style={{ fontSize: 15 }}>
-              {formatEGP(item.price * item.quantity)}
+              {formatEGPWithUnit(item.price * item.quantity)}
             </div>
           </div>
         ))}

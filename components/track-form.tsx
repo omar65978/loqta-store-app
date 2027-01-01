@@ -77,7 +77,7 @@ export function TrackForm() {
                   <div className="line-sub">الكمية {item.quantity}</div>
                 </div>
                 <div className="price" style={{ fontSize: 15 }}>
-                  {formatEGP(item.line_total)}
+                  {formatEGPWithUnit(item.line_total)}
                 </div>
               </div>
             ))}
