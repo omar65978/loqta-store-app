@@ -192,7 +192,9 @@ export function formatEGP(value: number): string {
   const rounded = Math.round(Number(value) || 0);
   const sign = rounded < 0 ? "-" : "";
   const grouped = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return sign + grouped.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+  // الأرقام معزولة LTR (LRI…PDI) عشان ترتيبها ميتقلبش جوه نص عربي،
+  // وكلمة «جنيه» بتتكتب برّه العزل فتظهر على شمال الرقم زي المتوقع.
+  return "\u2066" + sign + grouped.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]) + "\u2069";
 }
 
 /** السعر ومعه كلمة جنيه ملزوقة من غير مسافة. */
