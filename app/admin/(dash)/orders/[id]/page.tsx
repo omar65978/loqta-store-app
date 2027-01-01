@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { formatEGP, orderStatuses, statusLabel, whatsappLink } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, orderStatuses, statusLabel, whatsappLink } from "@/lib/config";
 import { setOrderStatus } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export default async function OrderDetail({
                 <div className="line-name">{item.product_name}</div>
                 <div className="line-sub">
                   كود {String(item.product_code).padStart(3, "0")} —{" "}
-                  {formatEGP(item.unit_price)} جنيه × {item.quantity}
+                  {formatEGPWithUnit(item.unit_price)} × {item.quantity}
                 </div>
               </div>
               <div className="price" style={{ fontSize: 15 }}>
@@ -51,15 +51,15 @@ export default async function OrderDetail({
           <div className="totals" style={{ marginTop: 14 }}>
             <div className="row">
               <span>المنتجات</span>
-              <span>{formatEGP(order.subtotal)} جنيه</span>
+              <span>{formatEGPWithUnit(order.subtotal)}</span>
             </div>
             <div className="row">
               <span>الشحن</span>
-              <span>{formatEGP(order.shipping)} جنيه</span>
+              <span>{formatEGPWithUnit(order.shipping)}</span>
             </div>
             <div className="row grand">
               <span>الإجمالي</span>
-              <span>{formatEGP(order.total)} جنيه</span>
+              <span>{formatEGPWithUnit(order.total)}</span>
             </div>
           </div>
         </div>

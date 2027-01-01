@@ -182,8 +182,23 @@ export function statusLabel(key: string): string {
   return orderStatuses.find((s) => s.key === key)?.label ?? key;
 }
 
+const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+/**
+ * السعر بالشكل اللي عمر طلبه: أرقام عربية + فاصلة للآلاف + «جنيه» ملزوقة
+ * مثال: ١١,٠٥٠جنيه
+ */
 export function formatEGP(value: number): string {
-  return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0 }).format(
+  const rounded = Math.round(Number(value) || 0);
+  const sign = rounded < 0 ? "-" : "";
+  const grouped = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + grouped.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+}
+
+/** السعر ومعه كلمة جنيه ملزوقة من غير مسافة. */
+export function formatEGPWithUnit(value: number): string {
+  return `${formatEGP(value)}جنيه`;
+}).format(
     Math.round(value),
   );
 }

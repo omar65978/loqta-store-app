@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatEGP, shipsByLabel } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, shipsByLabel } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ export default async function AdminProducts() {
                 <td className="mono">{String(product.code).padStart(3, "0")}</td>
                 <td style={{ maxWidth: 380 }}>{product.name}</td>
                 <td style={{ fontSize: 12.5 }}>{product.category}</td>
-                <td>{formatEGP(product.price)} جنيه</td>
+                <td>{formatEGPWithUnit(product.price)}</td>
                 <td>{product.stock}</td>
                 <td style={{ fontSize: 12.5 }}>{shipsByLabel(product.ships_by)}</td>
                 <td>{product.is_active ? "أيوة" : "لأ"}</td>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
-import { formatEGP, storeConfig } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, storeConfig } from "@/lib/config";
 
 export function CartView() {
   const { items, subtotal, setQuantity, remove, ready } = useCart();
@@ -35,7 +35,7 @@ export function CartView() {
               </Link>
               <div className="line-sub">
                 كود {String(item.code).padStart(3, "0")} —{" "}
-                {formatEGP(item.price)} جنيه للقطعة
+                {formatEGPWithUnit(item.price)} للقطعة
               </div>
             </div>
             <div className="qty">
@@ -68,7 +68,7 @@ export function CartView() {
         <div className="totals">
           <div className="row">
             <span>الإجمالي قبل الشحن</span>
-            <span>{formatEGP(subtotal)} جنيه</span>
+            <span>{formatEGPWithUnit(subtotal)}</span>
           </div>
           <div className="row">
             <span>الشحن</span>
@@ -76,7 +76,7 @@ export function CartView() {
           </div>
           <div className="row grand">
             <span>الإجمالي</span>
-            <span>{formatEGP(subtotal)} جنيه</span>
+            <span>{formatEGPWithUnit(subtotal)}</span>
           </div>
         </div>
         <Link

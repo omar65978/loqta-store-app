@@ -1,4 +1,4 @@
-import { formatEGP, storeConfig } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, storeConfig } from "@/lib/config";
 
 export const metadata = { title: "الشحن والإرجاع — متجر لقطة" };
 
@@ -27,11 +27,11 @@ export default function PolicyPage() {
             </tr>
             <tr>
               <td>{near.label}</td>
-              <td>{formatEGP(near.cost)} جنيه</td>
+              <td>{formatEGPWithUnit(near.cost)}</td>
             </tr>
             <tr>
               <td>{far.label}</td>
-              <td>{formatEGP(far.cost)} جنيه</td>
+              <td>{formatEGPWithUnit(far.cost)}</td>
             </tr>
           </tbody>
         </table>

@@ -4,16 +4,16 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { ProductImage } from "@/components/product-image";
-import { formatEGP, storeConfig } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, storeConfig } from "@/lib/config";
 import type { Product, ShippingZone } from "@/lib/types";
 
 const bands = [
   { key: "all", label: "كل الأسعار", min: 0, max: Infinity },
-  { key: "b1", label: "أقل من 2,000", min: 0, max: 1999 },
-  { key: "b2", label: "2,000 – 5,000", min: 2000, max: 4999 },
-  { key: "b3", label: "5,000 – 10,000", min: 5000, max: 9999 },
-  { key: "b4", label: "10,000 – 20,000", min: 10000, max: 19999 },
-  { key: "b5", label: "أكثر من 20,000", min: 20000, max: Infinity },
+  { key: "b1", label: `أقل من ${formatEGP(2000)}`, min: 0, max: 1999 },
+  { key: "b2", label: `${formatEGP(2000)} – ${formatEGP(5000)}`, min: 2000, max: 4999 },
+  { key: "b3", label: `${formatEGP(5000)} – ${formatEGP(10000)}`, min: 5000, max: 9999 },
+  { key: "b4", label: `${formatEGP(10000)} – ${formatEGP(20000)}`, min: 10000, max: 19999 },
+  { key: "b5", label: `أكثر من ${formatEGP(20000)}`, min: 20000, max: Infinity },
 ];
 
 const sortOptions = [
@@ -251,13 +251,13 @@ export function Storefront({
             <b>{products.length}</b> منتج معلن
           </span>
           <span>
-            أرخص حاجة <b>{formatEGP(cheapest)}</b> جنيه
+            أرخص حاجة <b>{formatEGPWithUnit(cheapest)}</b>
           </span>
           <span>
-            شحن {nearZone ? formatEGP(nearZone.cost) : "200"} جنيه للقاهرة والجيزة
+            شحن {formatEGPWithUnit(nearZone ? nearZone.cost : 200)} للقاهرة والجيزة
             والقليوبية والدلتا
           </span>
-          <span>شحن {farZone ? formatEGP(farZone.cost) : "400"} جنيه لباقي المحافظات</span>
+          <span>شحن {formatEGPWithUnit(farZone ? farZone.cost : 400)} لباقي المحافظات</span>
           <span>الدفع عند الاستلام</span>
         </div>
 

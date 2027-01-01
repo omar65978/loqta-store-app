@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatEGP, orderStatuses, statusLabel } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, orderStatuses, statusLabel } from "@/lib/config";
 import { setOrderStatus } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -74,7 +74,7 @@ export default async function OrdersPage({
                 <td>{order.customer_name}</td>
                 <td className="mono">{order.phone}</td>
                 <td style={{ fontSize: 12.5 }}>{order.governorate}</td>
-                <td>{formatEGP(order.total)} جنيه</td>
+                <td>{formatEGPWithUnit(order.total)}</td>
                 <td>
                   <span className={`badge ${order.status}`}>
                     {statusLabel(order.status)}

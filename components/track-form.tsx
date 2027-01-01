@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { trackOrder } from "@/app/actions/order";
-import { formatEGP, orderStatuses, statusLabel } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, orderStatuses, statusLabel } from "@/lib/config";
 
 export function TrackForm() {
   const [number, setNumber] = useState("");
@@ -84,11 +84,11 @@ export function TrackForm() {
             <div className="totals" style={{ marginTop: 12 }}>
               <div className="row">
                 <span>الشحن</span>
-                <span>{formatEGP(order.shipping)} جنيه</span>
+                <span>{formatEGPWithUnit(order.shipping)}</span>
               </div>
               <div className="row grand">
                 <span>الإجمالي</span>
-                <span>{formatEGP(order.total)} جنيه</span>
+                <span>{formatEGPWithUnit(order.total)}</span>
               </div>
             </div>
           </>

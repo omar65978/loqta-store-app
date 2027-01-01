@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AddToCart } from "@/components/add-to-cart";
 import { ProductImage } from "@/components/product-image";
-import { formatEGP, shipsByLabel, storeConfig, whatsappLink } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, shipsByLabel, storeConfig, whatsappLink } from "@/lib/config";
 import type { Product } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export default async function ProductPage({
           <span className="code">كود {String(product.code).padStart(3, "0")}</span>
           <h1>{product.name}</h1>
           <div className="pdp-price">
-            {formatEGP(product.price)} <small style={{ fontSize: 14 }}>جنيه</small>
+            {formatEGP(product.price)}<small style={{ fontSize: 14 }}>جنيه</small>
           </div>
           <div className="pdp-meta">
             <span className="cond">{product.category}</span>
@@ -81,9 +81,9 @@ export default async function ProductPage({
           <div className="note">
             <b>{storeConfig.payment.label}</b> — {storeConfig.payment.note}
             <br />
-            الشحن: {formatEGP(storeConfig.shipping.zones[0].cost)} جنيه للقاهرة
+            الشحن: {formatEGPWithUnit(storeConfig.shipping.zones[0].cost)} للقاهرة
             والجيزة والقليوبية والدلتا، و
-            {formatEGP(storeConfig.shipping.zones[1].cost)} جنيه لباقي المحافظات.
+            {formatEGPWithUnit(storeConfig.shipping.zones[1].cost)} لباقي المحافظات.
             الاستلام من بنها أو كفر شكر مجاناً.
             <br />
             <span style={{ color: "var(--ink)" }}>

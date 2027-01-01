@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
 import { placeOrder } from "@/app/actions/order";
-import { formatEGP, orderStatuses, storeConfig, whatsappLink } from "@/lib/config";
+import { formatEGP, formatEGPWithUnit, orderStatuses, storeConfig, whatsappLink } from "@/lib/config";
 import type { ShippingZone } from "@/lib/types";
 
 type OrderSummary = {
@@ -63,15 +63,15 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
           <div className="totals" style={{ marginTop: 14 }}>
             <div className="row">
               <span>المنتجات</span>
-              <span>{formatEGP(done.subtotal)} جنيه</span>
+              <span>{formatEGPWithUnit(done.subtotal)}</span>
             </div>
             <div className="row">
               <span>الشحن</span>
-              <span>{formatEGP(done.shipping)} جنيه</span>
+              <span>{formatEGPWithUnit(done.shipping)}</span>
             </div>
             <div className="row grand">
               <span>الإجمالي</span>
-              <span>{formatEGP(done.total)} جنيه</span>
+              <span>{formatEGPWithUnit(done.total)}</span>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
@@ -183,7 +183,7 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
                 <option value="">اختار المحافظة</option>
                 {storeConfig.governorates.map((gov) => (
                   <option key={gov} value={gov}>
-                    {gov} — {formatEGP(zoneFor(gov)?.cost ?? farZone?.cost ?? 400)} جنيه
+                    {gov} — {formatEGPWithUnit(zoneFor(gov)?.cost ?? farZone?.cost ?? 400)}
                   </option>
                 ))}
               </select>
@@ -241,7 +241,7 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
         <div className="totals" style={{ marginTop: 14 }}>
           <div className="row">
             <span>المنتجات</span>
-            <span>{formatEGP(subtotal)} جنيه</span>
+            <span>{formatEGPWithUnit(subtotal)}</span>
           </div>
           <div className="row">
             <span>الشحن</span>
@@ -249,13 +249,13 @@ export function CheckoutForm({ zones }: { zones: ShippingZone[] }) {
               {method === "pickup"
                 ? "استلام — مجاناً"
                 : governorate
-                  ? `${formatEGP(shipping)} جنيه`
+                  ? `${formatEGPWithUnit(shipping)}`
                   : "بيتحدد بالمحافظة"}
             </span>
           </div>
           <div className="row grand">
             <span>الإجمالي</span>
-            <span>{formatEGP(subtotal + shipping)} جنيه</span>
+            <span>{formatEGPWithUnit(subtotal + shipping)}</span>
           </div>
         </div>
         <button
