@@ -5,6 +5,24 @@
 
 **Stack:** Next.js 15 (App Router) · TypeScript · Supabase (Postgres + Auth + RLS) · Vercel
 
+## English summary
+
+An Arabic-first (RTL) e-commerce app for a small Egyptian reseller, built with Next.js 15
+(App Router), TypeScript and Supabase. Customers search and filter 88 products, add them to a
+cart, check out with cash on delivery, and track an order by its number and phone. Orders are
+written to Postgres through a `create_order` function that recalculates prices and shipping on
+the server, so a tampered browser request cannot change the total. Row-level security lets a
+visitor read only active products and their own order, while admins manage orders, statuses and
+products from a dashboard at `/admin`.
+
+- **Live store:** https://laqtashop.vercel.app/
+- **Admin dashboard:** https://laqtashop.vercel.app/admin
+- **Stack:** Next.js 15, React 19, TypeScript, Supabase (Postgres, Auth, RLS), Vercel
+- The interface and the Arabic sections below are customer-facing content. Source code,
+  comments and the English documentation are in English.
+
+Everything below is the Arabic documentation.
+
 ## الهوية البصرية
 
 نفس هوية متجر لقطة الأصلي: ورق `#edefe8`، كروت بيضا `#fffefb`، شريط أخضر
@@ -76,6 +94,6 @@ npm run dev
 
 ## Live demo
 
-- الموقع: https://loqta-store-app.vercel.app
-- لوحة التحكم: https://loqta-store-app.vercel.app/admin
+- الموقع: https://laqtashop.vercel.app
+- لوحة التحكم: https://laqtashop.vercel.app/admin
 - Supabase project: `loqta-store` (region: Europe)
