@@ -198,9 +198,6 @@ export function formatEGP(value: number): string {
 /** السعر ومعه كلمة جنيه ملزوقة من غير مسافة. */
 export function formatEGPWithUnit(value: number): string {
   return `${formatEGP(value)}جنيه`;
-}).format(
-    Math.round(value),
-  );
 }
 
 export function shipsByLabel(value?: string | null): string {
